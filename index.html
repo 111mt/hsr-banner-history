@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HSR Character Version Tracker</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            overflow: hidden;
+        }
+
+        #container {
+            width: 100vw;
+            height: 100vh;
+            overflow: auto;
+            position: relative;
+        }
+
+        table {
+            border-collapse: collapse;
+            position: relative;
+        }
+
+        td, th {
+            border: 1px solid #ccc;
+            text-align: center;
+            vertical-align: middle;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        .corner-cell {
+            background-color: #000;
+            width: 30px;
+            height: 20px;
+            position: sticky;
+            left: 0;
+            top: 0;
+            z-index: 30;
+        }
+
+        .version-header {
+            background-color: #333;
+            color: white;
+            height: 20px;
+            position: sticky;
+            top: 0;
+            z-index: 20;
+            font-size: 12px;
+        }
+
+        .character-name {
+            background-color: #444;
+            color: white;
+            width: 40px;
+            height: 25px;
+            position: sticky;
+            left: 0;
+            z-index: 10;
+            font-size: 11px;
+            padding: 2px;
+        }
+
+        .phase-cell {
+            width: 30px;
+            height: 20px;
+            position: relative;
+        }
+
+        .phase-cell.with-icon {
+            background-size: contain;
+            background-position: center;
+            background-repeat: no-repeat;
+        }
+
+        .phase-cell.counter {
+            font-size: 13px;
+        }
+    </style>
+</head>
+<body>
+    <div id="container">
+        <table id="spreadsheet"></table>
+    </div>
+
+    <script>
+        const characters = {
+            "Seele": {
+                "backgroundColor": "#a788ce",
+                "icon": "icons/seele.webp"
+            },
+            "Jing Yuan": {
+                "backgroundColor": "#dbceb3",
+                "icon": "icons/jing_yuan.webp"
+            },
+            "Silver Wolf": {
+                "backgroundColor": "#726eaa",
+                "icon": "icons/silver_wolf.webp"
+            },
+            "Luocha": {
+                "backgroundColor": "#bfb978",
+                "icon": "icons/luocha.webp"
+            },
+            "Blade": {
+                "backgroundColor": "#63955f",
+                "icon": "icons/blade.webp"
+            },
+            "Kafka": {
+                "backgroundColor": "#ae5679",
+                "icon": "icons/kafka.webp"
+            },
+            "Dan Heng IL": {
+                "backgroundColor": "#b0b26c",
+                "icon": "icons/dan_heng_il.webp"
+            },
+            "Fu Xuan": {
+                "backgroundColor": "#c7afcf",
+                "icon": "icons/fu_xuan.webp"
+            },
+            "Jingliu": {
+                "backgroundColor": "#8daac8",
+                "icon": "icons/jingliu.webp"
+            },
+            "Topaz & Numby": {
+                "backgroundColor": "#bc7676",
+                "icon": "icons/topaz_&_numby.webp"
+            },
+            "Huohuo": {
+                "backgroundColor": "#91b6a4",
+                "icon": "icons/huohuo.webp"
+            },
+            "Argenti": {
+                "backgroundColor": "#e49a9a",
+                "icon": "icons/argenti.webp"
+            },
+            "Ruan Mei": {
+                "backgroundColor": "#90bfcb",
+                "icon": "icons/ruan_mei.webp"
+            },
+            "Dr. Ratio": {
+                "backgroundColor": "#c7bc85",
+                "icon": "icons/dr_ratio.webp"
+            },
+            "Black Swan": {
+                "backgroundColor": "#bdb1ec",
+                "icon": "icons/black_swan.webp"
+            },
+            "Sparkle": {
+                "backgroundColor": "#cf8c8c",
+                "icon": "icons/sparkle.webp"
+            },
+            "Acheron": {
+                "backgroundColor": "#9c87c5",
+                "icon": "icons/acheron.webp"
+            },
+            "Aventurine": {
+                "backgroundColor": "#d6c894",
+                "icon": "icons/aventurine.webp"
+            },
+            "Robin": {
+                "backgroundColor": "#c6d0d2",
+                "icon": "icons/robin.webp"
+            },
+            "Boothill": {
+                "backgroundColor": "#e3e3e3",
+                "icon": "icons/boothill.webp"
+            },
+            "Firefly": {
+                "backgroundColor": "#eebfaa",
+                "icon": "icons/firefly.webp"
+            },
+            "Jade": {
+                "backgroundColor": "#e2c9e8",
+                "icon": "icons/jade.webp"
+            },
+            "Yunli": {
+                "backgroundColor": "#d9d9d9",
+                "icon": "icons/yunli.webp"
+            },
+            "Jiaoqiu": {
+                "backgroundColor": "#c2adad",
+                "icon": "icons/jiaoqiu.webp"
+            },
+            "Feixiao": {
+                "backgroundColor": "#c0dab9",
+                "icon": "icons/feixiao.webp"
+            },
+            "Lingsha": {
+                "backgroundColor": "#e3cbc4",
+                "icon": "icons/lingsha.webp"
+            },
+            "Rappa": {
+                "backgroundColor": "#deabba",
+                "icon": "icons/rappa.webp"
+            },
+            "Sunday": {
+                "backgroundColor": "#d1d1d1",
+                "icon": "icons/sunday.webp"
+            },
+            "Fugue": {
+                "backgroundColor": "#d9a1a1",
+                "icon": "icons/fugue.webp"
+            },
+            "The Herta": {
+                "backgroundColor": "#d6beee",
+                "icon": "icons/the_herta.webp"
+            },
+            "Aglaea": {
+                "backgroundColor": "#e4da95",
+                "icon": "icons/aglaea.webp"
+            },
+            "Tribbie": {
+                "backgroundColor": "#f9a4a4",
+                "icon": "icons/tribbie.webp"
+            },
+            "Mydei": {
+                "backgroundColor": "#e7d07e",
+                "icon": "icons/mydei.webp"
+            },
+            "Castorice": {
+                "backgroundColor": "#eab3e3",
+                "icon": "icons/castorice.webp"
+            },
+            "Anaxa": {
+                "backgroundColor": "#a6b4a2",
+                "icon": "icons/anaxa.webp"
+            },
+            "Hyacine": {
+                "backgroundColor": "#eec8e7",
+                "icon": "icons/hyacine.webp"
+            },
+            "Cipher": {
+                "backgroundColor": "#a69dbe",
+                "icon": "icons/cipher.webp"
+            },
+            "Phainon": {
+                "backgroundColor": "#e6e6e6",
+                "icon": "icons/phainon.webp"
+            },
+            "Hysilens": {
+                "backgroundColor": "#d3a7c7",
+                "icon": "icons/hysilens.webp"
+            },
+            "Cerydra": {
+                "backgroundColor": "#9fd2d6",
+                "icon": "icons/cerydra.webp"
+            },
+            "Evernight": {
+                "backgroundColor": "#d9bad5",
+                "icon": "icons/evernight.webp"
+            },
+            "Dan Heng PT": {
+                "backgroundColor": "#e0e3dd",
+                "icon": "icons/dan_heng_pt.webp"
+            },
+            "Cyrene": {
+                "backgroundColor": "#eeafcb",
+                "icon": "icons/cyrene.webp"
+            }
+        };
+
+        const history = {
+            "1.0": {
+                1: ["Seele"],
+                2: ["Jing Yuan"]
+            },
+            "1.1": {
+                1: ["Silver Wolf"],
+                2: ["Luocha"]
+            },
+            "1.2": {
+                1: ["Blade"],
+                2: ["Kafka"]
+            },
+            "1.3": {
+                1: ["Dan Heng IL"],
+                2: ["Fu Xuan"]
+            },
+            "1.4": {
+                1: ["Jingliu"],
+                2: ["Seele", "Topaz & Numby"]
+            },
+            "1.5": {
+                1: ["Huohuo"],
+                2: ["Silver Wolf", "Argenti"]
+            },
+            "1.6": {
+                1: ["Blade", "Ruan Mei"],
+                2: ["Kafka", "Dr. Ratio"]
+            },
+            "2.0": {
+                1: ["Dan Heng IL", "Black Swan"],
+                2: ["Jing Yuan", "Sparkle"]
+            },
+            "2.1": {
+                1: ["Luocha", "Acheron"],
+                2: ["Jingliu", "Aventurine"]
+            },
+            "2.2": {
+                1: ["Topaz & Numby", "Robin"],
+                2: ["Fu Xuan", "Boothill"]
+            },
+            "2.3": {
+                1: ["Ruan Mei", "Firefly"],
+                2: ["Argenti", "Jade"]
+            },
+            "2.4": {
+                1: ["Huohuo", "Yunli"],
+                2: ["Sparkle", "Jiaoqiu"]
+            },
+            "2.5": {
+                1: ["Kafka", "Black Swan", "Robin", "Feixiao"],
+                2: ["Topaz & Numby", "Lingsha"]
+            },
+            "2.6": {
+                1: ["Dan Heng IL", "Rappa"],
+                2: ["Acheron", "Aventurine"]
+            },
+            "2.7": {
+                1: ["Jing Yuan", "Sunday"],
+                2: ["Firefly", "Fugue"]
+            },
+            "3.0": {
+                1: ["Jade", "Feixiao", "Lingsha", "The Herta"],
+                2: ["Silver Wolf", "Robin", "Boothill", "Aglaea"]
+            },
+            "3.1": {
+                1: ["Yunli", "Tribbie"],
+                2: ["Huohuo", "Mydei"]
+            },
+            "3.2": {
+                1: ["Acheron", "Jiaoqiu", "Fugue", "Castorice"],
+                2: ["Dr. Ratio", "Anaxa"]
+            },
+            "3.3": {
+                1: ["The Herta", "Hyacine"],
+                2: ["Aglaea", "Cipher"]
+            },
+            "3.4": {
+                1: ["Phainon", "Tribbie", "Sunday", "Sparkle"],
+                2: ["Firefly", "Jingliu", "Blade"]
+            },
+            "3.5": {
+                1: ["Hysilens", "Kafka"],
+                2: ["Cerydra", "Silver Wolf"]
+            },
+            "3.6": {
+                1: ["Evernight", "The Herta"],
+                2: ["Dan Heng PT", "Anaxa"]
+            },
+            "3.7": {
+                1: ["Cyrene", "Hyacine", "Castorice", "Tribbie"],
+                2: ["Cyrene", "Phainon", "Cipher", "Mydei"]
+            }
+        };
+
+        function getGradientColor(count) {
+            const maxCount = 15;
+            const clampedCount = Math.min(count, maxCount);
+            const ratio = clampedCount / maxCount;
+            
+            const startR = 173, startG = 216, startB = 230;
+            const endR = 0, endG = 51, endB = 102;
+            
+            const r = Math.round(startR + (endR - startR) * ratio);
+            const g = Math.round(startG + (endG - startG) * ratio);
+            const b = Math.round(startB + (endB - startB) * ratio);
+            
+            return `rgb(${r}, ${g}, ${b})`;
+        }
+
+        function getTextColor(count) {
+            const maxCount = 15;
+            const clampedCount = Math.min(count, maxCount);
+            const ratio = clampedCount / maxCount;
+            
+            const startR = 0, startG = 0, startB = 0;
+            const endR = 255, endG = 255, endB = 255;
+            
+            const r = Math.round(startR + (endR - startR) * ratio);
+            const g = Math.round(startG + (endG - startG) * ratio);
+            const b = Math.round(startB + (endB - startB) * ratio);
+            
+            return `rgb(${r}, ${g}, ${b})`;
+        }
+
+        function buildSpreadsheet() {
+            const table = document.getElementById('spreadsheet');
+            const characterNames = Object.keys(characters);
+            const versions = Object.keys(history);
+
+            const headerRow = document.createElement('tr');
+            
+            for (let i = 0; i < 3; i++) {
+                const th = document.createElement('th');
+                th.className = 'corner-cell';
+                headerRow.appendChild(th);
+            }
+
+            versions.forEach(version => {
+                const th = document.createElement('th');
+                th.className = 'version-header';
+                th.colSpan = 2;
+                th.textContent = version;
+                headerRow.appendChild(th);
+            });
+
+            table.appendChild(headerRow);
+
+            characterNames.forEach(charName => {
+                const row = document.createElement('tr');
+                
+                const nameCell = document.createElement('td');
+                nameCell.className = 'character-name';
+                nameCell.colSpan = 3;
+                nameCell.textContent = charName;
+                row.appendChild(nameCell);
+
+                const charData = characters[charName];
+                let counter = 0;
+                let hasAppeared = false;
+
+                versions.forEach(version => {
+                    const versionData = history[version];
+                    
+                    for (let phase = 1; phase <= 2; phase++) {
+                        const td = document.createElement('td');
+                        td.className = 'phase-cell';
+                        
+                        const phaseChars = versionData[phase] || [];
+                        
+                        if (phaseChars.includes(charName)) {
+                            counter = 0;
+                            hasAppeared = true;
+                            td.classList.add('with-icon');
+                            td.style.backgroundColor = charData.backgroundColor;
+                            td.style.backgroundImage = `url('${charData.icon}')`;
+                        } else if (hasAppeared) {
+                            counter++;
+                            td.classList.add('counter');
+                            td.textContent = counter;
+                            td.style.backgroundColor = getGradientColor(counter);
+                            td.style.color = getTextColor(counter);
+                        }
+                        
+                        row.appendChild(td);
+                    }
+                });
+
+                table.appendChild(row);
+            });
+        }
+
+        buildSpreadsheet();
+    </script>
+</body>
+</html>
